@@ -1,0 +1,745 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio Analytics - {{ slug }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+    }
+    
+    .score-card {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .score-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.1);
+        transform: skew(-15deg) translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .score-card:hover::before {
+        transform: skew(-15deg) translateX(100%);
+    }
+    
+    .score-number {
+        font-size: 3rem;
+        font-weight: 800;
+        margin: 0;
+    }
+    
+    .score-label {
+        font-size: 1.125rem;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin: var(--space-lg) 0;
+    }
+    
+    .suggestions-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .suggestions-list li {
+        padding: var(--space-md);
+        margin-bottom: var(--space-sm);
+        background: var(--bg-secondary);
+        border-left: 4px solid var(--warning);
+        border-radius: var(--radius-md);
+        transition: all 0.2s ease;
+    }
+    
+    .suggestions-list li:hover {
+        transform: translateX(4px);
+        background: var(--bg-tertiary);
+    }
+    
+    .strengths-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .strengths-list li {
+        padding: var(--space-md);
+        margin-bottom: var(--space-sm);
+        background: var(--bg-secondary);
+        border-left: 4px solid var(--success);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+    
+    .strengths-list li::before {
+        content: '✅';
+        font-size: 1.25rem;
+    }
+    
+    .section-analysis {
+        display: grid;
+        gap: var(--space-md);
+    }
+    
+    .section-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-md);
+        background: var(--bg-secondary);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-primary);
+    }
+    
+    .section-score {
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+    }
+    
+    .score-excellent { background: var(--success); color: white; }
+    .score-good { background: var(--primary); color: white; }
+    .score-fair { background: var(--warning); color: white; }
+    .score-poor { background: var(--error); color: white; }
+    
+    .industry-match {
+        text-align: center;
+        padding: var(--space-lg);
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+        color: white;
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--space-lg);
+    }
+    
+    .confidence-meter {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: var(--space-sm) 0;
+    }
+    
+    .confidence-fill {
+        height: 100%;
+        background: white;
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-8">
+        <h1 class="text-4xl font-extrabold mb-4">
+            📊 Portfolio Analytics
+            <span class="text-secondary font-medium text-xl block mt-2">{{ slug }}</span>
+        </h1>
+        <p class="text-secondary">
+            Comprehensive analysis of your portfolio's completeness, ATS optimization, and presentation quality.
+        </p>
+    </div>
+
+    <!-- Overall Scores -->
+    {% if analytics %}
+    <div class="analytics-grid">
+        <div class="card score-card">
+            <h2 class="score-number">{{ analytics.overall_score }}</h2>
+            <p class="score-label">Overall Score</p>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">📋 Completeness</h3>
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ analytics.completeness_score }}%"></div>
+            </div>
+            <p class="text-center mt-2 font-semibold">{{ analytics.completeness_score }}%</p>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">🤖 ATS Compatibility</h3>
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ analytics.ats_score }}%"></div>
+            </div>
+            <p class="text-center mt-2 font-semibold">{{ analytics.ats_score }}%</p>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">🎨 Presentation</h3>
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ analytics.presentation_score }}%"></div>
+            </div>
+            <p class="text-center mt-2 font-semibold">{{ analytics.presentation_score }}%</p>
+        </div>
+    </div>
+
+    <!-- Industry Insights -->
+    {% if analytics.industry_insights %}
+    <div class="industry-match">
+        <h3 class="text-2xl font-bold mb-2">🎯 Best Industry Fit</h3>
+        <p class="text-xl font-semibold">{{ analytics.industry_insights.best_fit.title() }}</p>
+        <div class="confidence-meter">
+            <div class="confidence-fill" style="width: {{ analytics.industry_insights.confidence }}%"></div>
+        </div>
+        <p class="text-sm opacity-90">{{ analytics.industry_insights.confidence }}% match confidence</p>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-2 gap-6">
+        <!-- Section Analysis -->
+        <div class="card">
+            <h3 class="card-title">📈 Section Analysis</h3>
+            <div class="section-analysis">
+                {% for section_name, analysis in analytics.sections_analysis.items() %}
+                <div class="section-item">
+                    <div>
+                        <div class="font-semibold">{{ section_name.title() }}</div>
+                        <div class="text-sm text-secondary">{{ analysis.status }}</div>
+                    </div>
+                    <div class="section-score 
+                        {% if analysis.score >= 80 %}score-excellent
+                        {% elif analysis.score >= 60 %}score-good
+                        {% elif analysis.score >= 40 %}score-fair
+                        {% else %}score-poor{% endif %}">
+                        {{ analysis.score }}%
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ATS Compatibility Detail -->
+        <div class="card">
+            <h3 class="card-title">🎯 ATS Optimization</h3>
+            <div class="mb-4">
+                <div class="badge 
+                    {% if analytics.ats_score >= 85 %}badge-success
+                    {% elif analytics.ats_score >= 70 %}badge-primary
+                    {% elif analytics.ats_score >= 55 %}badge-warning
+                    {% else %}badge-error{% endif %}">
+                    {{ analytics.estimated_ats_compatibility }}
+                </div>
+            </div>
+            <p class="text-sm text-secondary">
+                ATS (Applicant Tracking Systems) are used by employers to filter resumes. 
+                A higher score means your portfolio is more likely to pass through these systems.
+            </p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="card">
+            <h3 class="card-title">📊 Score Breakdown</h3>
+            <div class="chart-container">
+                <canvas id="scoreChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 class="card-title">🔍 Keyword Density</h3>
+            <div class="chart-container">
+                <canvas id="keywordChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6 mt-8">
+        <!-- Suggestions -->
+        <div class="card">
+            <h3 class="card-title">💡 Improvement Suggestions</h3>
+            {% if analytics.suggestions %}
+            <ul class="suggestions-list">
+                {% for suggestion in analytics.suggestions %}
+                <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-secondary">Great job! Your portfolio looks comprehensive.</p>
+            {% endif %}
+        </div>
+
+        <!-- Strengths -->
+        <div class="card">
+            <h3 class="card-title">🌟 Key Strengths</h3>
+            {% if analytics.strengths %}
+            <ul class="strengths-list">
+                {% for strength in analytics.strengths %}
+                <li>{{ strength }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-secondary">Building your strengths profile...</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% else %}
+    <!-- No Analytics Data -->
+    <div class="card text-center">
+        <h3 class="card-title text-warning">🔍 No Analytics Data Available</h3>
+        <p class="text-secondary mb-4">Analytics data is not available for this portfolio.</p>
+        <a href="{{ url_for('edit_portfolio', slug=slug) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i>
+            Edit Portfolio to Generate Analytics
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="card mt-8">
+        <h3 class="card-title">🚀 Next Steps</h3>
+        <div class="flex gap-4 flex-wrap">
+            <a href="{{ url_for('edit_portfolio', slug=slug) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i>
+                Edit Portfolio
+            </a>
+            <a href="{{ url_for('portfolio_index', slug=slug) }}" class="btn btn-secondary" target="_blank">
+                <i class="fas fa-eye"></i>
+                View Portfolio
+            </a>
+            {% if analytics %}
+            <button onclick="downloadReport()" class="btn btn-secondary">
+                <i class="fas fa-download"></i>
+                Download Report
+            </button>
+            {% endif %}
+            <a href="/" class="btn btn-secondary">
+                <i class="fas fa-home"></i>
+                Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if analytics %}
+<script>
+    // Score Breakdown Chart
+    const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+    new Chart(scoreCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Completeness', 'ATS Score', 'Presentation'],
+            datasets: [{
+                data: [{{ analytics.completeness_score }}, {{ analytics.ats_score }}, {{ analytics.presentation_score }}],
+                backgroundColor: ['#3b82f6', '#06b6d4', '#8b5cf6'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#e5e7eb',
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+
+    // Keyword Density Chart
+    const keywordCtx = document.getElementById('keywordChart').getContext('2d');
+    const keywordData = {{ analytics.keyword_density | tojson }};
+    
+    new Chart(keywordCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(keywordData),
+            datasets: [{
+                label: 'Density %',
+                data: Object.values(keywordData),
+                backgroundColor: '#06b6d4',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#374151'
+                    },
+                    ticks: {
+                        color: '#9ca3af'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: '#374151'
+                    },
+                    ticks: {
+                        color: '#9ca3af'
+                    }
+                }
+            }
+        }
+    });
+
+    // Download report functionality
+    function downloadReport() {
+        const reportData = {
+            slug: '{{ slug }}',
+            analytics: {{ analytics | tojson }},
+            generated_at: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `portfolio-analytics-{{ slug }}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+{% endif %}
+{% endblock %}
+
+    <!-- Overall Scores -->
+    <div class="card mb-8 animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header text-center">
+            <h2 class="card-title">
+                <i class="fas fa-trophy text-warning"></i>
+                Overall Performance Scores
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8">
+            <!-- Completeness Score -->
+            <div class="text-center">
+                <h3 class="text-lg font-semibold mb-4">Portfolio Completeness</h3>
+                <div class="relative inline-flex items-center justify-center w-32 h-32 mb-4">
+                    <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-gray-700" stroke="currentColor" stroke-width="2" fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="{% if completeness_score >= 80 %}text-success{% elif completeness_score >= 60 %}text-warning{% else %}text-error{% endif %}" 
+                              stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"
+                              stroke-dasharray="{{ completeness_score }}, 100"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-2xl font-bold {% if completeness_score >= 80 %}text-success{% elif completeness_score >= 60 %}text-warning{% else %}text-error{% endif %}">
+                            {{ completeness_score }}%
+                        </span>
+                    </div>
+                </div>
+                <p class="text-sm text-muted">
+                    {% if completeness_score >= 80 %}
+                        <i class="fas fa-check-circle text-success"></i>
+                        Excellent! Your portfolio is comprehensive.
+                    {% elif completeness_score >= 60 %}
+                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                        Good progress, but room for improvement.
+                    {% else %}
+                        <i class="fas fa-times-circle text-error"></i>
+                        Needs significant improvement.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- ATS Score -->
+            <div class="text-center">
+                <h3 class="text-lg font-semibold mb-4">ATS Readiness</h3>
+                <div class="relative inline-flex items-center justify-center w-32 h-32 mb-4">
+                    <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-gray-700" stroke="currentColor" stroke-width="2" fill="none"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="{% if ats_analysis.score >= 80 %}text-success{% elif ats_analysis.score >= 60 %}text-warning{% else %}text-error{% endif %}" 
+                              stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"
+                              stroke-dasharray="{{ ats_analysis.score }}, 100"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-2xl font-bold {% if ats_analysis.score >= 80 %}text-success{% elif ats_analysis.score >= 60 %}text-warning{% else %}text-error{% endif %}">
+                            {{ ats_analysis.score }}%
+                        </span>
+                    </div>
+                </div>
+                <p class="text-sm text-muted">
+                    {% if ats_analysis.score >= 80 %}
+                        <i class="fas fa-robot text-success"></i>
+                        Excellent ATS compatibility!
+                    {% elif ats_analysis.score >= 60 %}
+                        <i class="fas fa-cog text-warning"></i>
+                        Good, but can be optimized further.
+                    {% else %}
+                        <i class="fas fa-exclamation-triangle text-error"></i>
+                        Needs ATS optimization.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="card mb-8 animate-fade-in" style="animation-delay: 0.2s;">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-chart-bar text-accent"></i>
+                Key Metrics
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4">
+            <div class="text-center p-4 bg-gray-800 rounded-lg">
+                <div class="text-2xl font-bold text-primary mb-1">{{ ats_analysis.word_count }}</div>
+                <div class="text-sm text-muted">Total Words</div>
+                <div class="text-xs text-muted mt-1">
+                    {% if ats_analysis.word_count >= 200 %}
+                        <i class="fas fa-check text-success"></i> Good length
+                    {% else %}
+                        <i class="fas fa-arrow-up text-warning"></i> Add more content
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center p-4 bg-gray-800 rounded-lg">
+                <div class="text-2xl font-bold text-accent mb-1">{{ ats_analysis.skills_count }}</div>
+                <div class="text-sm text-muted">Skills Listed</div>
+                <div class="text-xs text-muted mt-1">
+                    {% if ats_analysis.skills_count >= 8 %}
+                        <i class="fas fa-check text-success"></i> Great variety
+                    {% else %}
+                        <i class="fas fa-plus text-warning"></i> Add more skills
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center p-4 bg-gray-800 rounded-lg">
+                <div class="text-2xl font-bold text-success mb-1">{{ ats_analysis.quantifiable_achievements }}</div>
+                <div class="text-sm text-muted">Quantified Results</div>
+                <div class="text-xs text-muted mt-1">
+                    {% if ats_analysis.quantifiable_achievements >= 3 %}
+                        <i class="fas fa-check text-success"></i> Well quantified
+                    {% else %}
+                        <i class="fas fa-percentage text-warning"></i> Add metrics
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="text-center p-4 bg-gray-800 rounded-lg">
+                <div class="text-lg font-bold text-warning mb-1">{{ industry }}</div>
+                <div class="text-sm text-muted">Detected Industry</div>
+                <div class="text-xs text-muted mt-1">
+                    <i class="fas fa-industry text-primary"></i> Auto-detected
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Suggestions Grid -->
+    <div class="grid grid-cols-1 gap-6">
+        <!-- Completeness Suggestions -->
+        {% if completeness_suggestions %}
+        <div class="card animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-list-check text-primary"></i>
+                    Completeness Improvements
+                </h3>
+                <p class="card-subtitle">Essential elements to boost your portfolio score</p>
+            </div>
+
+            <div class="space-y-3">
+                {% for suggestion in completeness_suggestions %}
+                <div class="flex items-start gap-3 p-3 bg-gray-800 rounded-lg">
+                    <i class="fas fa-arrow-right text-primary mt-1"></i>
+                    <span class="text-sm">{{ suggestion }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Content Suggestions -->
+        {% if content_suggestions %}
+        <div class="card animate-fade-in" style="animation-delay: 0.4s;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-magic text-warning"></i>
+                    Content Enhancement Ideas
+                </h3>
+                <p class="card-subtitle">AI-powered suggestions to improve your content</p>
+            </div>
+
+            <div class="space-y-3">
+                {% for suggestion in content_suggestions %}
+                <div class="flex items-start gap-3 p-3 bg-gray-800 rounded-lg">
+                    <i class="fas fa-lightbulb text-warning mt-1"></i>
+                    <span class="text-sm">{{ suggestion }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ATS Issues -->
+        {% if ats_analysis.issues %}
+        <div class="card animate-fade-in" style="animation-delay: 0.5s;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-exclamation-triangle text-error"></i>
+                    Critical ATS Issues
+                </h3>
+                <p class="card-subtitle">Fix these issues to improve ATS compatibility</p>
+            </div>
+
+            <div class="space-y-3">
+                {% for issue in ats_analysis.issues %}
+                <div class="flex items-start gap-3 p-3 bg-red-900 bg-opacity-20 border border-red-800 rounded-lg">
+                    <i class="fas fa-times-circle text-error mt-1"></i>
+                    <span class="text-sm text-red-200">{{ issue }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ATS Recommendations -->
+        {% if ats_analysis.recommendations %}
+        <div class="card animate-fade-in" style="animation-delay: 0.6s;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-robot text-accent"></i>
+                    ATS Optimization Tips
+                </h3>
+                <p class="card-subtitle">Recommendations to improve ATS parsing</p>
+            </div>
+
+            <div class="space-y-3">
+                {% for rec in ats_analysis.recommendations %}
+                <div class="flex items-start gap-3 p-3 bg-gray-800 rounded-lg">
+                    <i class="fas fa-cog text-accent mt-1"></i>
+                    <span class="text-sm">{{ rec }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Action Center -->
+    <div class="card mt-8 animate-fade-in" style="animation-delay: 0.7s;">
+        <div class="card-header text-center">
+            <h3 class="card-title">
+                <i class="fas fa-tools text-primary"></i>
+                Take Action
+            </h3>
+            <p class="card-subtitle">Ready to improve your portfolio?</p>
+        </div>
+
+        <div class="flex justify-center gap-4">
+            <a href="{{ url_for('edit_portfolio', slug=slug) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i>
+                Edit Portfolio
+            </a>
+            <a href="{{ url_for('portfolio_index', slug=slug) }}" class="btn btn-secondary" target="_blank">
+                <i class="fas fa-eye"></i>
+                Preview Changes
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="fas fa-home"></i>
+                Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gray-800 {
+        background-color: #1f2937;
+    }
+    
+    .bg-gray-700 {
+        background-color: #374151;
+    }
+    
+    .text-gray-300 {
+        color: #d1d5db;
+    }
+    
+    .text-red-200 {
+        color: #fecaca;
+    }
+    
+    .bg-red-900 {
+        background-color: #7f1d1d;
+    }
+    
+    .border-red-800 {
+        border-color: #991b1b;
+    }
+    
+    .space-y-3 > * + * {
+        margin-top: 0.75rem;
+    }
+    
+    .text-success {
+        color: var(--success);
+    }
+    
+    .text-warning {
+        color: var(--warning);
+    }
+    
+    .text-error {
+        color: var(--error);
+    }
+    
+    /* Circular progress styling */
+    svg path {
+        transition: stroke-dasharray 0.6s ease-in-out;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animate circular progress bars on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressPaths = document.querySelectorAll('svg path[stroke-dasharray]');
+        progressPaths.forEach(path => {
+            const dashArray = path.getAttribute('stroke-dasharray');
+            path.setAttribute('stroke-dasharray', '0, 100');
+            
+            setTimeout(() => {
+                path.setAttribute('stroke-dasharray', dashArray);
+            }, 500);
+        });
+    });
+</script>
+{% endblock %}

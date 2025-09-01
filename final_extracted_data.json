@@ -1,0 +1,74 @@
+{
+  "source_path": "sample_resume.txt",
+  "name": "John Doe",
+  "designation": "Senior Software Engineer",
+  "total_experience_years": 8.0,
+  "summary": null,
+  "experience": [
+    "Senior Software Engineer at TechCorp Inc. (2020 - Present) Led development of microservices architecture serving 2M+ daily active users Improved application performance by 45% through code optimization and caching strategies Mentored team of 6 junior developers and conducted technical interviews Collaborated with product managers and designers to deliver features ahead of schedule",
+    "---",
+    "Software Engineer at StartupXYZ (2018 - 2020) Built scalable REST APIs using Node.js and Express.js with 99.9% uptime Developed responsive web applications using React and Redux Implemented automated testing strategies, increasing code coverage from 60% to 90% Participated in agile development process with 2-week sprints",
+    "---",
+    "Junior Software Developer at WebSolutions (2016 - 2018) Developed custom WordPress themes and plugins for client websites Fixed bugs and added new features to existing PHP applications Collaborated with design team to implement pixel-perfect UI components Maintained and updated legacy codebases using modern best practices"
+  ],
+  "projects": [
+    "E-commerce Platform Developed a full-stack e-commerce platform using React, Node.js, and PostgreSQL. Features include user authentication, payment processing with Stripe, inventory management, and admin dashboard. Deployed on AWS with Docker containers and achieved 99.9% uptime. Supports 10,000+ concurrent users. Real-time Chat Application Built a real-time messaging application using Socket.io, Redis, and React. Implemented features like private messaging, group chats, file sharing, and push no"
+  ],
+  "skills": [
+    "Programming Languages: Python",
+    "JavaScript",
+    "TypeScript",
+    "Java",
+    "Go",
+    "Frontend: React",
+    "Vue.js",
+    "HTML5",
+    "CSS3",
+    "Sass",
+    "Backend: Node.js",
+    "Django",
+    "Flask",
+    "Express.js",
+    "Spring Boot",
+    "Databases: PostgreSQL",
+    "MongoDB",
+    "Redis",
+    "MySQL",
+    "Cloud & DevOps: AWS",
+    "Docker",
+    "Kubernetes",
+    "Jenkins",
+    "Terraform",
+    "Tools: Git",
+    "VS Code",
+    "Jira",
+    "Slack"
+  ],
+  "education": [
+    "University of California, Berkeley (2012 - 2016)",
+    "Relevant Coursework: Data Structures, Algorithms, Database Systems, Software Engineering, Machine Learning"
+  ],
+  "certifications": [
+    "AWS Certified Solutions Architect",
+    "Professional (2023)",
+    "Google Cloud Professional Developer (2022)",
+    "Certified Scrum Master (CSM)",
+    "2021",
+    "Oracle Certified Java Programmer (2019)"
+  ],
+  "languages": [
+    "English (Native)",
+    "Spanish (Fluent)",
+    "French (Conversational)"
+  ],
+  "emails": [
+    "john.doe@email.com"
+  ],
+  "phones": [
+    "+15551234567"
+  ],
+  "linkedin": "https://linkedin.com/in/johndoe",
+  "github": "https://github.com/johndoe",
+  "websites": [],
+  "location": "San Francisco, CA"
+}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Portfolio - {{ slug }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-section {
+        margin-bottom: var(--space-xl);
+        padding: var(--space-lg);
+        background: var(--bg-secondary);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-primary);
+    }
+    
+    .form-section h3 {
+        margin-bottom: var(--space-lg);
+        color: var(--text-primary);
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-lg);
+    }
+    
+    .preview-card {
+        position: sticky;
+        top: var(--space-lg);
+        background: var(--bg-card);
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        height: fit-content;
+    }
+    
+    .character-count {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+    
+    .character-count.warning {
+        color: var(--warning);
+    }
+    
+    .character-count.error {
+        color: var(--error);
+    }
+    
+    .form-help {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+    
+    .tag-input {
+        min-height: 120px;
+    }
+    
+    .save-indicator {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        background: var(--success);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-md);
+        transform: translateX(300px);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .save-indicator.show {
+        transform: translateX(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-8">
+        <h1 class="text-3xl font-extrabold mb-4">
+            <i class="fas fa-edit text-primary"></i>
+            Edit Portfolio
+        </h1>
+        <p class="text-secondary mb-4">
+            Customize your portfolio content and settings for: <strong>{{ slug }}</strong>
+        </p>
+        
+        <!-- Quick Actions -->
+        <div class="flex gap-3 mb-6">
+            <a href="{{ url_for('portfolio_index', slug=slug) }}" 
+               class="btn btn-secondary btn-sm" target="_blank">
+                <i class="fas fa-eye"></i>
+                Preview Portfolio
+            </a>
+            <a href="{{ url_for('analytics', slug=slug) }}" 
+               class="btn btn-secondary btn-sm">
+                <i class="fas fa-chart-line"></i>
+                View Analytics
+            </a>
+            <button type="button" onclick="autoSave()" class="btn btn-secondary btn-sm">
+                <i class="fas fa-save"></i>
+                Quick Save
+            </button>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('save_edit_portfolio', slug=slug) }}" id="portfolioForm">
+        <div class="grid grid-cols-3 gap-8">
+            <!-- Main Content (Left 2 columns) -->
+            <div class="col-span-2">
+                
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3>
+                        <i class="fas fa-user text-primary"></i>
+                        Personal Information
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-signature"></i>
+                                Full Name *
+                            </label>
+                            <input type="text" name="name" value="{{ p.name or '' }}" 
+                                   class="form-input" required
+                                   placeholder="e.g., John Doe">
+                            <div class="form-help">Your professional name as it should appear on the portfolio</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-briefcase"></i>
+                                Job Title / Designation *
+                            </label>
+                            <input type="text" name="designation" value="{{ p.designation or '' }}" 
+                                   class="form-input" required
+                                   placeholder="e.g., Senior Software Engineer">
+                            <div class="form-help">Your current or target job title</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-clock"></i>
+                                Total Experience (Years)
+                            </label>
+                            <input type="number" step="0.5" name="total_experience_years" 
+                                   value="{{ p.total_experience_years or '' }}" 
+                                   class="form-input" min="0" max="50"
+                                   placeholder="e.g., 5.5">
+                            <div class="form-help">Total years of professional experience</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Location
+                            </label>
+                            <input type="text" name="location" value="{{ p.location or '' }}" 
+                                   class="form-input"
+                                   placeholder="e.g., New York, NY">
+                            <div class="form-help">City, State/Country</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                <div class="form-section">
+                    <h3>
+                        <i class="fas fa-file-alt text-accent"></i>
+                        Professional Summary
+                    </h3>
+                    <div class="form-group">
+                        <label class="form-label">Summary / Bio</label>
+                        <textarea name="summary" class="form-textarea" rows="6" 
+                                  placeholder="Write a compelling professional summary that highlights your key strengths, experience, and career objectives..."
+                                  onkeyup="updateCharCount(this, 'summary-count', 200, 800)">{{ p.summary or '' }}</textarea>
+                        <div id="summary-count" class="character-count">
+                            {{ (p.summary or '')|length }} characters
+                        </div>
+                        <div class="form-help">
+                            Aim for 150-300 words. This is the first thing employers see, so make it impactful!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="form-section">
+                    <h3>
+                        <i class="fas fa-address-book text-success"></i>
+                        Contact Information
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email Addresses
+                            </label>
+                            <textarea name="emails" class="form-input tag-input" rows="3"
+                                      placeholder="email@example.com&#10;backup@example.com">{{ (p.emails or []) | join('\n') }}</textarea>
+                            <div class="form-help">One email per line. First email will be primary contact.</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Phone Numbers
+                            </label>
+                            <textarea name="phones" class="form-input tag-input" rows="3"
+                                      placeholder="+1-555-123-4567&#10;+1-555-987-6543">{{ (p.phones or []) | join('\n') }}</textarea>
+                            <div class="form-help">One phone number per line. Include country code if international.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fab fa-linkedin"></i>
+                                LinkedIn Profile
+                            </label>
+                            <input type="url" name="linkedin" value="{{ p.linkedin or '' }}" 
+                                   class="form-input"
+                                   placeholder="https://linkedin.com/in/yourprofile">
+                            <div class="form-help">Full LinkedIn profile URL</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fab fa-github"></i>
+                                GitHub Profile
+                            </label>
+                            <input type="url" name="github" value="{{ p.github or '' }}" 
+                                   class="form-input"
+                                   placeholder="https://github.com/yourusername">
+                            <div class="form-help">Full GitHub profile URL</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-globe"></i>
+                            Personal Websites / Portfolio URLs
+                        </label>
+                        <textarea name="websites" class="form-input tag-input" rows="3"
+                                  placeholder="https://yourwebsite.com&#10;https://yourportfolio.dev">{{ (p.websites or []) | join('\n') }}</textarea>
+                        <div class="form-help">One URL per line. Personal websites, portfolios, or professional profiles.</div>\n                    </div>\n                </div>\n\n                <!-- Skills -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-cogs text-warning\"></i>\n                        Technical Skills\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Skills & Technologies</label>\n                        <textarea name=\"skills\" class=\"form-input tag-input\" rows=\"8\"\n                                  placeholder=\"Python&#10;JavaScript&#10;React&#10;Node.js&#10;SQL&#10;AWS&#10;Docker&#10;Machine Learning\"\n                                  onkeyup=\"updateSkillCount()\">{{ (p.skills or []) | join('\\n') }}</textarea>\n                        <div id=\"skills-count\" class=\"character-count\">\n                            {{ (p.skills or [])|length }} skills listed\n                        </div>\n                        <div class=\"form-help\">\n                            One skill per line. Include programming languages, frameworks, tools, and technologies.\n                            <strong>Tip:</strong> Use industry-standard names (e.g., \"JavaScript\" not \"JS\")\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Experience -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-briefcase text-primary\"></i>\n                        Professional Experience\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Work Experience & Responsibilities</label>\n                        <textarea name=\"experience\" class=\"form-input tag-input\" rows=\"12\"\n                                  placeholder=\"Senior Software Engineer at TechCorp (2020-Present)&#10;• Led development of microservices architecture serving 1M+ users&#10;• Mentored team of 5 junior developers&#10;• Improved system performance by 40%&#10;&#10;Software Engineer at StartupXYZ (2018-2020)&#10;• Built scalable web applications using React and Node.js&#10;• Collaborated with cross-functional teams in agile environment\"\n                                  onkeyup=\"updateCharCount(this, 'experience-count', 500, 3000)\">{{ (p.experience or []) | join('\\n') }}</textarea>\n                        <div id=\"experience-count\" class=\"character-count\">\n                            {{ (p.experience or [])|length }} entries\n                        </div>\n                        <div class=\"form-help\">\n                            Include job titles, companies, dates, and key responsibilities. Use bullet points and quantify achievements where possible.\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Projects -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-rocket text-accent\"></i>\n                        Featured Projects\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Projects & Achievements</label>\n                        <textarea name=\"projects\" class=\"form-input tag-input\" rows=\"10\"\n                                  placeholder=\"E-commerce Platform&#10;Built a full-stack e-commerce platform using React, Node.js, and MongoDB. Features include user authentication, payment processing, and admin dashboard. Deployed on AWS with 99.9% uptime.&#10;&#10;Machine Learning Model&#10;Developed a predictive model for customer churn using Python and scikit-learn. Achieved 92% accuracy and helped reduce churn by 15%.\"\n                                  onkeyup=\"updateCharCount(this, 'projects-count', 200, 2000)\">{{ (p.projects or []) | join('\\n') }}</textarea>\n                        <div id=\"projects-count\" class=\"character-count\">\n                            {{ (p.projects or [])|length }} projects\n                        </div>\n                        <div class=\"form-help\">\n                            Highlight your best projects with descriptions, technologies used, and impact. Separate projects with blank lines.\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Education -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-graduation-cap text-success\"></i>\n                        Education\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Educational Background</label>\n                        <textarea name=\"education\" class=\"form-input tag-input\" rows=\"6\"\n                                  placeholder=\"Bachelor of Science in Computer Science&#10;University of Technology, 2018&#10;GPA: 3.8/4.0&#10;&#10;Relevant Coursework: Data Structures, Algorithms, Database Systems, Software Engineering\">{{ (p.education or []) | join('\\n') }}</textarea>\n                        <div class=\"form-help\">\n                            Include degrees, institutions, graduation years, and relevant details like GPA or coursework.\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Certifications -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-certificate text-warning\"></i>\n                        Certifications & Awards\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Professional Certifications</label>\n                        <textarea name=\"certifications\" class=\"form-input tag-input\" rows=\"6\"\n                                  placeholder=\"AWS Certified Solutions Architect - Professional (2023)&#10;Google Cloud Professional Developer (2022)&#10;Certified Scrum Master (CSM) - 2021&#10;Oracle Certified Java Programmer\">{{ (p.certifications or []) | join('\\n') }}</textarea>\n                        <div class=\"form-help\">\n                            List professional certifications, awards, and recognitions. Include year obtained if relevant.\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Languages -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-language text-accent\"></i>\n                        Languages\n                    </h3>\n                    <div class=\"form-group\">\n                        <label class=\"form-label\">Language Proficiency</label>\n                        <textarea name=\"languages\" class=\"form-input tag-input\" rows=\"4\"\n                                  placeholder=\"English (Native)&#10;Spanish (Fluent)&#10;French (Conversational)&#10;Mandarin (Basic)\">{{ (p.languages or []) | join('\\n') }}</textarea>\n                        <div class=\"form-help\">\n                            List languages and proficiency levels. This can be valuable for international opportunities.\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Appearance Settings -->\n                <div class=\"form-section\">\n                    <h3>\n                        <i class=\"fas fa-palette text-primary\"></i>\n                        Appearance & Layout\n                    </h3>\n                    <div class=\"form-grid\">\n                        <div class=\"form-group\">\n                            <label class=\"form-label\">\n                                <i class=\"fas fa-paint-brush\"></i>\n                                Theme\n                            </label>\n                            <select name=\"theme\" class=\"form-select\">\n                                <option value=\"modern\" {{ 'selected' if theme=='modern' else '' }}>🌙 Modern (Dark)</option>\n                                <option value=\"light\" {{ 'selected' if theme=='light' else '' }}>☀️ Light & Clean</option>\n                                <option value=\"timeline\" {{ 'selected' if theme=='timeline' else '' }}>📅 Timeline Style</option>\n                            </select>\n                            <div class=\"form-help\">Choose the color scheme for your portfolio</div>\n                        </div>\n\n                        <div class=\"form-group\">\n                            <label class=\"form-label\">\n                                <i class=\"fas fa-layout\"></i>\n                                Layout Template\n                            </label>\n                            <select name=\"template\" class=\"form-select\">\n                                <option value=\"cards\" {{ 'selected' if template=='cards' else '' }}>🎴 Cards Layout</option>\n                                <option value=\"sidebar\" {{ 'selected' if template=='sidebar' else '' }}>📋 Sidebar Layout</option>\n                                <option value=\"timeline\" {{ 'selected' if template=='timeline' else '' }}>⏱️ Timeline Layout</option>\n                            </select>\n                            <div class=\"form-help\">Choose how your content is organized and displayed</div>\n                        </div>\n                    </div>\n                </div>\n\n                <!-- Hidden Fields -->\n                <input type=\"hidden\" name=\"source_path\" value=\"{{ p.source_path or '' }}\" />\n\n                <!-- Save Actions -->\n                <div class=\"form-section text-center\">\n                    <button type=\"submit\" class=\"btn btn-primary btn-lg\">\n                        <i class=\"fas fa-save\"></i>\n                        Save & Regenerate Portfolio\n                    </button>\n                    <p class=\"text-sm text-muted mt-3\">\n                        This will update your portfolio with all changes and regenerate analytics.\n                    </p>\n                </div>\n            </div>\n\n            <!-- Preview Sidebar (Right column) -->\n            <div class=\"col-span-1\">\n                <div class=\"preview-card\">\n                    <h3 class=\"text-lg font-semibold mb-4\">\n                        <i class=\"fas fa-eye text-primary\"></i>\n                        Portfolio Preview\n                    </h3>\n                    \n                    <!-- Live Preview Data -->\n                    <div class=\"mb-4\">\n                        <div class=\"text-sm text-muted mb-2\">Name</div>\n                        <div id=\"preview-name\" class=\"font-semibold\">{{ p.name or 'Your Name' }}</div>\n                    </div>\n                    \n                    <div class=\"mb-4\">\n                        <div class=\"text-sm text-muted mb-2\">Designation</div>\n                        <div id=\"preview-designation\" class=\"text-secondary\">{{ p.designation or 'Professional Title' }}</div>\n                    </div>\n                    \n                    <div class=\"mb-4\">\n                        <div class=\"text-sm text-muted mb-2\">Summary Length</div>\n                        <div id=\"preview-summary-length\">{{ (p.summary or '')|length }} characters</div>\n                    </div>\n                    \n                    <div class=\"mb-4\">\n                        <div class=\"text-sm text-muted mb-2\">Skills Count</div>\n                        <div id=\"preview-skills-count\">{{ (p.skills or [])|length }} skills</div>\n                    </div>\n                    \n                    <div class=\"mb-6\">\n                        <div class=\"text-sm text-muted mb-2\">Contact Methods</div>\n                        <div class=\"flex flex-wrap gap-2\">\n                            {% if p.emails %}<span class=\"badge badge-primary\">Email</span>{% endif %}\n                            {% if p.phones %}<span class=\"badge badge-primary\">Phone</span>{% endif %}\n                            {% if p.linkedin %}<span class=\"badge badge-primary\">LinkedIn</span>{% endif %}\n                            {% if p.github %}<span class=\"badge badge-primary\">GitHub</span>{% endif %}\n                        </div>\n                    </div>\n                    \n                    <!-- Quick Actions -->\n                    <div class=\"space-y-3\">\n                        <a href=\"{{ url_for('portfolio_index', slug=slug) }}\" \n                           class=\"btn btn-secondary w-full\" target=\"_blank\">\n                            <i class=\"fas fa-eye\"></i>\n                            View Current Portfolio\n                        </a>\n                        \n                        <a href=\"{{ url_for('analytics', slug=slug) }}\" \n                           class=\"btn btn-secondary w-full\">\n                            <i class=\"fas fa-chart-line\"></i>\n                            View Analytics\n                        </a>\n                        \n                        <button type=\"button\" onclick=\"resetForm()\" \n                                class=\"btn btn-secondary w-full\">\n                            <i class=\"fas fa-undo\"></i>\n                            Reset Changes\n                        </button>\n                    </div>\n                    \n                    <!-- Helpful Tips -->\n                    <div class=\"mt-6 p-4 bg-gray-800 rounded-lg\">\n                        <h4 class=\"text-sm font-semibold mb-2\">\n                            <i class=\"fas fa-lightbulb text-warning\"></i>\n                            Pro Tips\n                        </h4>\n                        <ul class=\"text-xs text-muted space-y-1\">\n                            <li>• Use action verbs in experience descriptions</li>\n                            <li>• Quantify achievements with numbers/percentages</li>\n                            <li>• Keep skills relevant to your target role</li>\n                            <li>• Update contact info for better reach</li>\n                            <li>• Preview frequently while editing</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>\n        </div>\n    </form>\n    \n    <!-- Navigation -->\n    <div class=\"text-center mt-8\">\n        <a href=\"{{ url_for('index') }}\" class=\"text-secondary hover:text-primary\">\n            <i class=\"fas fa-arrow-left\"></i>\n            Back to Home\n        </a>\n    </div>\n</div>\n\n<!-- Save Indicator -->\n<div id=\"saveIndicator\" class=\"save-indicator\">\n    <i class=\"fas fa-check\"></i>\n    Changes saved!\n</div>\n{% endblock %}\n\n{% block scripts %}\n<script>\n    // Character count updates\n    function updateCharCount(element, counterId, minChars, maxChars) {\n        const count = element.value.length;\n        const counter = document.getElementById(counterId);\n        counter.textContent = `${count} characters`;\n        \n        counter.className = 'character-count';\n        if (count > maxChars) {\n            counter.className += ' error';\n        } else if (count < minChars) {\n            counter.className += ' warning';\n        }\n    }\n    \n    function updateSkillCount() {\n        const skills = document.querySelector('textarea[name=\"skills\"]').value;\n        const skillArray = skills.split('\\n').filter(s => s.trim());\n        const counter = document.getElementById('skills-count');\n        counter.textContent = `${skillArray.length} skills listed`;\n        \n        // Update preview\n        document.getElementById('preview-skills-count').textContent = `${skillArray.length} skills`;\n    }\n    \n    // Live preview updates\n    function updatePreview() {\n        const name = document.querySelector('input[name=\"name\"]').value || 'Your Name';\n        const designation = document.querySelector('input[name=\"designation\"]').value || 'Professional Title';\n        const summary = document.querySelector('textarea[name=\"summary\"]').value;\n        \n        document.getElementById('preview-name').textContent = name;\n        document.getElementById('preview-designation').textContent = designation;\n        document.getElementById('preview-summary-length').textContent = `${summary.length} characters`;\n    }\n    \n    // Auto-save functionality\n    let autoSaveTimeout;\n    function autoSave() {\n        clearTimeout(autoSaveTimeout);\n        autoSaveTimeout = setTimeout(() => {\n            // Show save indicator\n            const indicator = document.getElementById('saveIndicator');\n            indicator.classList.add('show');\n            \n            // Hide after 2 seconds\n            setTimeout(() => {\n                indicator.classList.remove('show');\n            }, 2000);\n        }, 1000);\n    }\n    \n    // Reset form\n    function resetForm() {\n        if (confirm('Are you sure you want to reset all changes? This will restore the original values.')) {\n            location.reload();\n        }\n    }\n    \n    // Form change tracking\n    let formChanged = false;\n    \n    // Add event listeners\n    document.addEventListener('DOMContentLoaded', function() {\n        // Track form changes\n        const form = document.getElementById('portfolioForm');\n        form.addEventListener('input', function() {\n            formChanged = true;\n            updatePreview();\n            autoSave();\n        });\n        \n        // Warn before leaving with unsaved changes\n        window.addEventListener('beforeunload', function(e) {\n            if (formChanged) {\n                e.preventDefault();\n                e.returnValue = '';\n            }\n        });\n        \n        // Mark as saved when form is submitted\n        form.addEventListener('submit', function() {\n            formChanged = false;\n        });\n        \n        // Initial preview update\n        updatePreview();\n        updateSkillCount();\n    });\n    \n    // Keyboard shortcuts\n    document.addEventListener('keydown', function(e) {\n        // Ctrl+S to save\n        if (e.ctrlKey && e.key === 's') {\n            e.preventDefault();\n            document.getElementById('portfolioForm').submit();\n        }\n        \n        // Ctrl+P to preview\n        if (e.ctrlKey && e.key === 'p') {\n            e.preventDefault();\n            window.open(`{{ url_for('portfolio_index', slug=slug) }}`, '_blank');\n        }\n    });\n</script>\n{% endblock %}

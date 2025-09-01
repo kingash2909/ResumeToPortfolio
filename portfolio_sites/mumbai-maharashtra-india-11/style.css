@@ -1,0 +1,42 @@
+:root{--bg:#0b0f1a;--card:#111827;--muted:#9ca3af;--fg:#e5e7eb;--accent:#60a5fa;--chip:#1f2937;--chip-fg:#d1d5db}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1150px;margin:0 auto;padding:24px}
+.header{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin:18px 0}
+.title{display:flex;gap:16px;align-items:center}
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#1e293b,#0ea5e9);display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:700}
+.hgroup h1{margin:0;font-size:28px}
+.hgroup .role{margin:4px 0 0;color:var(--muted)}
+.contact{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--chip);color:var(--chip-fg);font-size:13px}
+.card{background:var(--card);border:1px solid #111827;border-radius:14px;padding:18px}
+.card h2{margin:0 0 12px 0;font-size:18px;color:#dbeafe}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{line-height:1.5}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.footer{margin:24px 0;color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border:1px solid #374151;border-radius:999px;color:#cbd5e1}
+.section{margin-bottom:18px}
+.small{font-size:13px;color:var(--muted)}
+hr{border:none;border-top:1px solid #1f2937;margin:16px 0}
+/* Themes */
+body.theme-light{--bg:#f6f7fb;--card:#ffffff;--muted:#4b5563;--fg:#0b0f1a;--accent:#2563eb;--chip:#eef2ff;--chip-fg:#1f2937}
+body.theme-light .card{border-color:#e5e7eb}
+body.theme-light hr{border-top-color:#e5e7eb}
+body.theme-timeline .card{border-color:#1f2937}
+
+/* Template: cards (default) */
+.tpl-cards .grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:900px){.tpl-cards .grid{grid-template-columns:2fr 1fr}}
+
+/* Template: sidebar (left column profile) */
+.tpl-sidebar .layout{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:1000px){.tpl-sidebar .layout{grid-template-columns:300px 1fr}}
+.tpl-sidebar .sidebar .avatar{width:96px;height:96px}
+.tpl-sidebar .sidebar .section{margin-bottom:14px}
+
+/* Template: timeline (vertical markers for items) */
+.tpl-timeline .timeline{display:flex;flex-direction:column;gap:12px}
+.tpl-timeline .timeline .titem{position:relative;padding-left:22px;border-left:2px solid #334155;margin-left:6px}
+.tpl-timeline .timeline .titem::before{content:"";position:absolute;left:-7px;top:0.4em;width:10px;height:10px;border-radius:999px;background:var(--accent)}

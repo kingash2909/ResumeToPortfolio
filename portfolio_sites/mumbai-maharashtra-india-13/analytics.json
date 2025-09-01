@@ -1,0 +1,25 @@
+{
+  "completeness_score": 80,
+  "completeness_suggestions": [
+    "Add your job title/designation",
+    "Add your projects"
+  ],
+  "ats_analysis": {
+    "score": 85,
+    "issues": [],
+    "recommendations": [
+      "Add LinkedIn profile",
+      "Add more quantifiable achievements (numbers, percentages, metrics)"
+    ],
+    "word_count": 250,
+    "skills_count": 9,
+    "quantifiable_achievements": 2
+  },
+  "industry": "Finance",
+  "content_suggestions": [
+    "📊 Add quantifiable results to more of your experience bullets (numbers, percentages, metrics)",
+    "🚀 Add 2-3 key projects to showcase your practical skills",
+    "📞 Add more contact methods (LinkedIn, GitHub, phone) for better networking",
+    "💼 Add your LinkedIn profile to boost professional credibility"
+  ]
+}

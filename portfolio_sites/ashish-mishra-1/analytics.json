@@ -1,0 +1,110 @@
+{
+  "overall_score": 84.9,
+  "completeness_score": 91,
+  "ats_score": 90,
+  "presentation_score": 68,
+  "sections_analysis": {
+    "contact": {
+      "score": 55,
+      "status": "Needs Improvement",
+      "items_count": 2
+    },
+    "summary": {
+      "score": 100,
+      "status": "Excellent",
+      "word_count": 47
+    },
+    "skills": {
+      "score": 100,
+      "status": "Strong",
+      "count": 42
+    },
+    "experience": {
+      "score": 40,
+      "status": "Basic",
+      "entries_count": 1
+    },
+    "projects": {
+      "score": 60,
+      "status": "Good",
+      "count": 1
+    }
+  },
+  "suggestions": [
+    "Include your location (city, state) to help with local opportunities"
+  ],
+  "strengths": [
+    "Diverse skill set with 42 technical competencies",
+    "Professionally certified with 20 credentials",
+    "Comprehensive professional summary clearly articulating value proposition"
+  ],
+  "industry_insights": {
+    "best_fit": "technology",
+    "confidence": 72.2,
+    "all_scores": {
+      "technology": {
+        "score": 13,
+        "percentage": 72.2,
+        "matched_keywords": [
+          "software",
+          "development",
+          "programming",
+          "algorithm",
+          "database",
+          "api",
+          "framework",
+          "cloud",
+          "devops",
+          "machine learning",
+          "ai",
+          "data science",
+          "analytics"
+        ]
+      },
+      "data_science": {
+        "score": 4,
+        "percentage": 23.5,
+        "matched_keywords": [
+          "python",
+          "r",
+          "sql",
+          "machine learning"
+        ]
+      },
+      "business": {
+        "score": 5,
+        "percentage": 31.2,
+        "matched_keywords": [
+          "operations",
+          "stakeholder",
+          "process",
+          "growth",
+          "customer"
+        ]
+      },
+      "design": {
+        "score": 4,
+        "percentage": 23.5,
+        "matched_keywords": [
+          "design",
+          "ux",
+          "ui",
+          "responsive"
+        ]
+      }
+    }
+  },
+  "keyword_density": {
+    "experience": 0.85,
+    "project": 0.0,
+    "development": 2.26,
+    "management": 0.0,
+    "analysis": 0.0,
+    "design": 0.56,
+    "implementation": 0.0,
+    "leadership": 0.0,
+    "collaboration": 0.0,
+    "innovation": 0.0
+  },
+  "estimated_ats_compatibility": "Excellent - Highly ATS-friendly"
+}

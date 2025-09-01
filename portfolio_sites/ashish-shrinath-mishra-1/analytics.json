@@ -1,0 +1,28 @@
+{
+  "completeness_score": 65,
+  "completeness_suggestions": [
+    "Add your job title/designation",
+    "Add a professional summary (50+ characters)",
+    "Add your technical skills"
+  ],
+  "ats_analysis": {
+    "score": 70,
+    "issues": [
+      "Missing skills section"
+    ],
+    "recommendations": [
+      "Add LinkedIn profile",
+      "Add more quantifiable achievements (numbers, percentages, metrics)"
+    ],
+    "word_count": 560,
+    "skills_count": 0,
+    "quantifiable_achievements": 0
+  },
+  "industry": "Software Development",
+  "content_suggestions": [
+    "💡 Add a professional summary highlighting your key strengths and career goals",
+    "📊 Add quantifiable results to more of your experience bullets (numbers, percentages, metrics)",
+    "📞 Add more contact methods (LinkedIn, GitHub, phone) for better networking",
+    "💼 Add your LinkedIn profile to boost professional credibility"
+  ]
+}

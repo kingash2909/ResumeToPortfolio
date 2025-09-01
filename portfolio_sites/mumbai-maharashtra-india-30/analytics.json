@@ -1,0 +1,23 @@
+{
+  "completeness_score": 73,
+  "completeness_suggestions": [
+    "Add your job title/designation",
+    "Add more skills (at least 5)",
+    "Add your projects"
+  ],
+  "ats_analysis": {
+    "score": 93,
+    "issues": [],
+    "recommendations": [
+      "Add more skills (ATS systems look for 8+ skills)"
+    ],
+    "word_count": 216,
+    "skills_count": 4,
+    "quantifiable_achievements": 5
+  },
+  "industry": "Finance",
+  "content_suggestions": [
+    "🔧 Add more skills (you have 4, aim for 8-12)",
+    "🚀 Add 2-3 key projects to showcase your practical skills"
+  ]
+}

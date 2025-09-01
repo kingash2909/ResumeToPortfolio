@@ -1,0 +1,99 @@
+{
+  "overall_score": 56.9,
+  "completeness_score": 65,
+  "ats_score": 57.6,
+  "presentation_score": 43,
+  "sections_analysis": {
+    "contact": {
+      "score": 25,
+      "status": "Incomplete",
+      "items_count": 1
+    },
+    "summary": {
+      "score": 0,
+      "status": "Missing",
+      "word_count": 0
+    },
+    "skills": {
+      "score": 60,
+      "status": "Moderate",
+      "count": 6
+    },
+    "experience": {
+      "score": 40,
+      "status": "Basic",
+      "entries_count": 1
+    },
+    "projects": {
+      "score": 0,
+      "status": "Missing",
+      "count": 0
+    }
+  },
+  "suggestions": [
+    "Add a professional summary to highlight your key strengths and career objectives",
+    "Include 2-3 significant projects that demonstrate your capabilities",
+    "Include LinkedIn profile or GitHub link to enhance professional presence",
+    "Add quantified achievements (numbers, percentages, results) to your experience entries",
+    "Specify your total years of experience",
+    "Include your location (city, state) to help with local opportunities"
+  ],
+  "strengths": [
+    "Professionally certified with 16 credentials"
+  ],
+  "industry_insights": {
+    "best_fit": "business",
+    "confidence": 37.5,
+    "all_scores": {
+      "technology": {
+        "score": 2,
+        "percentage": 11.1,
+        "matched_keywords": [
+          "api",
+          "ai"
+        ]
+      },
+      "data_science": {
+        "score": 3,
+        "percentage": 17.6,
+        "matched_keywords": [
+          "r",
+          "modeling",
+          "analysis"
+        ]
+      },
+      "business": {
+        "score": 6,
+        "percentage": 37.5,
+        "matched_keywords": [
+          "operations",
+          "analysis",
+          "planning",
+          "process",
+          "market",
+          "customer"
+        ]
+      },
+      "design": {
+        "score": 1,
+        "percentage": 5.9,
+        "matched_keywords": [
+          "ui"
+        ]
+      }
+    }
+  },
+  "keyword_density": {
+    "experience": 0.0,
+    "project": 0.0,
+    "development": 0.0,
+    "management": 0.0,
+    "analysis": 0.29,
+    "design": 0.0,
+    "implementation": 0.0,
+    "leadership": 0.0,
+    "collaboration": 0.0,
+    "innovation": 0.0
+  },
+  "estimated_ats_compatibility": "Fair - Some ATS optimization needed"
+}

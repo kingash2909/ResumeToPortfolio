@@ -1,0 +1,94 @@
+{
+  "overall_score": 81.5,
+  "completeness_score": 92,
+  "ats_score": 91.2,
+  "presentation_score": 51,
+  "sections_analysis": {
+    "contact": {
+      "score": 85,
+      "status": "Complete",
+      "items_count": 4
+    },
+    "summary": {
+      "score": 100,
+      "status": "Excellent",
+      "word_count": 31
+    },
+    "skills": {
+      "score": 40,
+      "status": "Limited",
+      "count": 4
+    },
+    "experience": {
+      "score": 40,
+      "status": "Basic",
+      "entries_count": 1
+    },
+    "projects": {
+      "score": 0,
+      "status": "Missing",
+      "count": 0
+    }
+  },
+  "suggestions": [
+    "Specify your total years of experience"
+  ],
+  "strengths": [
+    "Professionally certified with 2 credentials",
+    "Comprehensive professional summary clearly articulating value proposition"
+  ],
+  "industry_insights": {
+    "best_fit": "business",
+    "confidence": 25.0,
+    "all_scores": {
+      "technology": {
+        "score": 3,
+        "percentage": 16.7,
+        "matched_keywords": [
+          "api",
+          "ai",
+          "automation"
+        ]
+      },
+      "data_science": {
+        "score": 3,
+        "percentage": 17.6,
+        "matched_keywords": [
+          "r",
+          "analysis",
+          "insights"
+        ]
+      },
+      "business": {
+        "score": 4,
+        "percentage": 25.0,
+        "matched_keywords": [
+          "management",
+          "operations",
+          "analysis",
+          "market"
+        ]
+      },
+      "design": {
+        "score": 1,
+        "percentage": 5.9,
+        "matched_keywords": [
+          "ui"
+        ]
+      }
+    }
+  },
+  "keyword_density": {
+    "experience": 0.38,
+    "project": 0.0,
+    "development": 0.0,
+    "management": 0.77,
+    "analysis": 0.77,
+    "design": 0.0,
+    "implementation": 0.0,
+    "leadership": 0.0,
+    "collaboration": 0.0,
+    "innovation": 0.0
+  },
+  "estimated_ats_compatibility": "Excellent - Highly ATS-friendly"
+}
